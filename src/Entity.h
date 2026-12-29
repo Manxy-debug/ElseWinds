@@ -1,0 +1,16 @@
+#pragma once
+#include <string>
+
+struct Entity {
+    float x = 0.0f;
+    float y = 0.0f;
+    int str = 10;
+    int dex = 10;
+    int intel = 10;
+    int presence = 0;
+    int hp = 100;
+    int level = 1;
+    std::string name = "Entity";
+};
+
+void updatePresence(Entity& e);

@@ -16,7 +16,11 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(SDL3)
 
-add_executable(engine src/main.cpp)
+add_executable(engine
+    src/main.cpp
+    src/Entity.cpp
+    src/Combat.cpp
+)
 target_link_libraries(engine PRIVATE SDL3::SDL3)
 
 # Optional: helpful warnings

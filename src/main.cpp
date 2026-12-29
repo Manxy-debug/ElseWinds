@@ -1,8 +1,15 @@
 #include <SDL3/SDL.h>
 #include <iostream>
 #include <chrono>
+#include <cstdlib>
+#include <ctime>
+
+#include "Entity.h"
+#include "Combat.h"
 
 int main(int argc, char* argv[]) {
+    srand(static_cast<unsigned>(time(nullptr)));
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         std::cerr << "SDL_Init failed: " << SDL_GetError() << "\n";
         return 1;
@@ -27,10 +34,29 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Fixed timestep setup (classic accumulator)
     constexpr double FIXED_DT = 1.0 / 60.0;
     double accumulator = 0.0;
     auto previous = std::chrono::steady_clock::now();
+
+    Entity player;
+    player.name = "Player";
+    player.x = 200.0f;
+    player.y = 300.0f;
+    player.str = 18;
+    player.dex = 12;
+    player.intel = 8;
+    updatePresence(player);
+
+    Entity dummy;
+    dummy.name = "Dummy";
+    dummy.x = 400.0f;
+    dummy.y = 300.0f;
+    dummy.str = 14;
+    dummy.dex = 10;
+    dummy.intel = 10;
+    updatePresence(dummy);
+
+    std::cout << "Press SPACE to attack. ESC to quit.\n\n";
 
     bool running = true;
     SDL_Event event;
@@ -39,35 +65,33 @@ int main(int argc, char* argv[]) {
         auto current = std::chrono::steady_clock::now();
         double frameTime = std::chrono::duration<double>(current - previous).count();
         previous = current;
-
-        // Clamp to avoid spiral of death
         if (frameTime > 0.25) frameTime = 0.25;
         accumulator += frameTime;
 
-        // Process events
         while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
-                running = false;
-            }
-            if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) {
-                running = false;
+            if (event.type == SDL_EVENT_QUIT) running = false;
+            if (event.type == SDL_EVENT_KEY_DOWN) {
+                if (event.key.key == SDLK_ESCAPE) running = false;
+                if (event.key.key == SDLK_SPACE) {
+                    resolveAttack(player, dummy);
+                }
             }
         }
 
-        // Fixed simulation steps
         while (accumulator >= FIXED_DT) {
-            // TODO: update simulation here (empty for Day 1)
             accumulator -= FIXED_DT;
         }
 
-        // Render
         SDL_SetRenderDrawColor(renderer, 30, 30, 40, 255);
         SDL_RenderClear(renderer);
 
-        // Draw a simple colored rectangle so we know rendering works
-        SDL_FRect rect{ 100.0f, 100.0f, 64.0f, 64.0f };
+        SDL_FRect playerRect{ player.x, player.y, 32.0f, 32.0f };
         SDL_SetRenderDrawColor(renderer, 220, 80, 80, 255);
-        SDL_RenderFillRect(renderer, &rect);
+        SDL_RenderFillRect(renderer, &playerRect);
+
+        SDL_FRect dummyRect{ dummy.x, dummy.y, 32.0f, 32.0f };
+        SDL_SetRenderDrawColor(renderer, 80, 120, 220, 255);
+        SDL_RenderFillRect(renderer, &dummyRect);
 
         SDL_RenderPresent(renderer);
     }
