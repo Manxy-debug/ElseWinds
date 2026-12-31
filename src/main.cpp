@@ -3,10 +3,18 @@
 #include <chrono>
 #include <cstdlib>
 #include <ctime>
+#include <cmath>
 
 #include "Entity.h"
 #include "Combat.h"
 #include "Event.h"
+
+struct Input {          //Input helper 
+    bool up = false;
+    bool down = false;
+    bool left = false;
+    bool right = false;
+};
 
 int main(int, char*[]) {
     srand(static_cast<unsigned>(time(nullptr)));
@@ -57,6 +65,8 @@ int main(int, char*[]) {
     dummy.intel = 10;
     updatePresence(dummy);
 
+    Input input;
+
     EventQueue events;
     int currentTick = 0;
 
@@ -74,20 +84,48 @@ int main(int, char*[]) {
 
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) running = false;
-            if (event.type == SDL_EVENT_KEY_DOWN) {
-                if (event.key.key == SDLK_ESCAPE) running = false;
-                if (event.key.key == SDLK_SPACE) {
-                    int fireTick = currentTick + 30;
-                    events.schedule(fireTick, [&player, &dummy]() {
-                        resolveAttack(player, dummy);
-                    });
-                    std::cout << "Attack scheduled for tick " << fireTick << "\n";
+
+            if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
+                bool pressed = (event.type == SDL_EVENT_KEY_DOWN);
+                switch (event.key.key) {
+                    case SDLK_ESCAPE: if (pressed) running = false; break;
+                    case SDLK_SPACE:
+                        if (pressed) {
+                            int fireTick = currentTick + 30;
+                            events.schedule(fireTick, [&player, &dummy]() {
+                                resolveAttack(player, dummy);
+                            });
+                            std::cout << "Attack scheduled for tick " << fireTick << "\n";
+                        }
+                        break;
+                    case SDLK_W: case SDLK_UP:    input.up    = pressed; break;
+                    case SDLK_S: case SDLK_DOWN:  input.down  = pressed; break;
+                    case SDLK_A: case SDLK_LEFT:  input.left  = pressed; break;
+                    case SDLK_D: case SDLK_RIGHT: input.right = pressed; break;
                 }
             }
         }
 
         while (accumulator >= FIXED_DT) {
             currentTick++;
+            constexpr float SPEED = 120.0f;           // pixels per second
+            float dt = static_cast<float>(FIXED_DT);
+
+            float dx = 0.0f, dy = 0.0f;
+            if (input.up)    dy -= 1.0f;
+            if (input.down)  dy += 1.0f;
+            if (input.left)  dx -= 1.0f;
+            if (input.right) dx += 1.0f;
+
+            // Normalize so diagonal isn’t faster
+            if (dx != 0.0f || dy != 0.0f) {
+                float len = std::sqrt(dx * dx + dy * dy);
+                dx /= len;
+                dy /= len;
+            }
+
+            player.x += dx * SPEED * dt;
+            player.y += dy * SPEED * dt;
             events.processUpTo(currentTick);
             accumulator -= FIXED_DT;
         }
