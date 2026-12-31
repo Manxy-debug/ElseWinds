@@ -8,7 +8,7 @@
 #include "Combat.h"
 #include "Event.h"
 
-int main(int argc, char* argv[]) {
+int main(int, char*[]) {
     srand(static_cast<unsigned>(time(nullptr)));
 
     if (!SDL_Init(SDL_INIT_VIDEO)) {
