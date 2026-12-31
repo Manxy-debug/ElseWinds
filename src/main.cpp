@@ -6,6 +6,7 @@
 
 #include "Entity.h"
 #include "Combat.h"
+#include "Event.h"
 
 int main(int argc, char* argv[]) {
     srand(static_cast<unsigned>(time(nullptr)));
@@ -56,6 +57,9 @@ int main(int argc, char* argv[]) {
     dummy.intel = 10;
     updatePresence(dummy);
 
+    EventQueue events;
+    int currentTick = 0;
+
     std::cout << "Press SPACE to attack. ESC to quit.\n\n";
 
     bool running = true;
@@ -73,12 +77,18 @@ int main(int argc, char* argv[]) {
             if (event.type == SDL_EVENT_KEY_DOWN) {
                 if (event.key.key == SDLK_ESCAPE) running = false;
                 if (event.key.key == SDLK_SPACE) {
-                    resolveAttack(player, dummy);
+                    int fireTick = currentTick + 30;
+                    events.schedule(fireTick, [&player, &dummy]() {
+                        resolveAttack(player, dummy);
+                    });
+                    std::cout << "Attack scheduled for tick " << fireTick << "\n";
                 }
             }
         }
 
         while (accumulator >= FIXED_DT) {
+            currentTick++;
+            events.processUpTo(currentTick);
             accumulator -= FIXED_DT;
         }
 
