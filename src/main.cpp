@@ -16,6 +16,20 @@ struct Input {          //Input helper
     bool right = false;
 };
 
+bool isFacing(const Entity& from, const Entity& to, float halfAngleDeg) {
+    float dx = to.x - from.x;
+    float dy = to.y - from.y;
+    float dist = std::sqrt(dx * dx + dy * dy);
+    if (dist < 1.0f) return true;
+
+    float targetAngle = std::atan2(dy, dx);
+    float diff = targetAngle - from.facing;
+    while (diff > 3.14159265f) diff -= 2.0f * 3.14159265f;
+    while (diff < -3.14159265f) diff += 2.0f * 3.14159265f;
+    float halfAngleRad = halfAngleDeg * 3.14159265f / 180.0f;
+    return std::abs(diff) <= halfAngleRad;
+}
+
 int main(int, char*[]) {
     srand(static_cast<unsigned>(time(nullptr)));
 
@@ -87,17 +101,26 @@ int main(int, char*[]) {
 
             if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
                 bool pressed = (event.type == SDL_EVENT_KEY_DOWN);
+
                 switch (event.key.key) {
-                    case SDLK_ESCAPE: if (pressed) running = false; break;
+                    case SDLK_ESCAPE:
+                        if (pressed) running = false;
+                        break;
+
                     case SDLK_SPACE:
                         if (pressed) {
-                            int fireTick = currentTick + 30;
-                            events.schedule(fireTick, [&player, &dummy]() {
-                                resolveAttack(player, dummy);
-                            });
-                            std::cout << "Attack scheduled for tick " << fireTick << "\n";
+                            if (isFacing(player, dummy, 40.0f)) {
+                                int fireTick = currentTick + 30;
+                                events.schedule(fireTick, [&player, &dummy]() {
+                                    resolveAttack(player, dummy);
+                                });
+                                std::cout << "Attack scheduled for tick " << fireTick << "\n";
+                            } else {
+                                std::cout << "Not facing target — attack ignored\n";
+                            }
                         }
                         break;
+
                     case SDLK_W: case SDLK_UP:    input.up    = pressed; break;
                     case SDLK_S: case SDLK_DOWN:  input.down  = pressed; break;
                     case SDLK_A: case SDLK_LEFT:  input.left  = pressed; break;
@@ -122,6 +145,9 @@ int main(int, char*[]) {
                 float len = std::sqrt(dx * dx + dy * dy);
                 dx /= len;
                 dy /= len;
+            }
+            if (dx != 0.0f || dy != 0.0f) {
+            player.facing = std::atan2(dy, dx);
             }
 
             player.x += dx * SPEED * dt;

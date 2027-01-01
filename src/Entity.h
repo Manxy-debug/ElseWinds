@@ -4,6 +4,7 @@
 struct Entity {
     float x = 0.0f;
     float y = 0.0f;
+    float facing = 0.0f;   // radians, 0 = right
     int str = 10;
     int dex = 10;
     int intel = 10;
