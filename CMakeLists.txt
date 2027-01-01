@@ -14,6 +14,12 @@ add_executable(engine
     src/Combat.cpp
 )
 
+# Copy assets next to the executable (optional)
+add_custom_command(TARGET engine POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:engine>/assets
+)
+
 target_link_libraries(engine PRIVATE SDL3::SDL3)
 
 if(MSVC)

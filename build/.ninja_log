@@ -1,5 +1,5 @@
 # ninja log v7
-32	3151	8205260976851825	CMakeFiles/engine.dir/src/Entity.cpp.obj	1a1396d76baccb7f
-44	4319	8205260976984477	CMakeFiles/engine.dir/src/Combat.cpp.obj	d5cc5f052c9317d
-20	11041	8205260976734843	CMakeFiles/engine.dir/src/main.cpp.obj	b8c81ab3113a88f0
-11049	11495	8205261087017337	engine.exe	1fa622f4585184ba
+42	1855	8205329021658849	CMakeFiles/engine.dir/src/Entity.cpp.obj	1a1396d76baccb7f
+55	2338	8205329021883457	CMakeFiles/engine.dir/src/Combat.cpp.obj	d5cc5f052c9317d
+31	6703	8205329021552340	CMakeFiles/engine.dir/src/main.cpp.obj	b8c81ab3113a88f0
+6712	7555	8205329088536538	engine.exe	3cdf285c62f0bff0

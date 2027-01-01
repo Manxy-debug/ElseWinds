@@ -82,7 +82,7 @@ build CMakeFiles/engine.dir/src/Combat.cpp.obj: CXX_COMPILER__engine_unscanned_ 
 build engine.exe: CXX_EXECUTABLE_LINKER__engine_ CMakeFiles/engine.dir/src/main.cpp.obj CMakeFiles/engine.dir/src/Entity.cpp.obj CMakeFiles/engine.dir/src/Combat.cpp.obj | I$:/msys64/ucrt64/lib/libSDL3.dll.a
   LINK_LIBRARIES = I:/msys64/ucrt64/lib/libSDL3.dll.a  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = CMakeFiles\engine.dir
-  POST_BUILD = cd .
+  POST_BUILD = C:\Windows\system32\cmd.exe /C "cd /D C:\Users\Bladesake\Documents\GitHub\ElseWinds\build && I:\msys64\ucrt64\bin\cmake.exe -E copy_directory C:/Users/Bladesake/Documents/GitHub/ElseWinds/assets C:/Users/Bladesake/Documents/GitHub/ElseWinds/build/assets"
   PRE_LINK = cd .
   TARGET_COMPILE_PDB = CMakeFiles\engine.dir\
   TARGET_FILE = engine.exe

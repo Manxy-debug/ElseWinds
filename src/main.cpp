@@ -1,15 +1,15 @@
 #include <SDL3/SDL.h>
 #include <iostream>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <ctime>
-#include <cmath>
 
 #include "Entity.h"
 #include "Combat.h"
 #include "Event.h"
 
-struct Input {          //Input helper 
+struct Input {
     bool up = false;
     bool down = false;
     bool left = false;
@@ -24,7 +24,7 @@ bool isFacing(const Entity& from, const Entity& to, float halfAngleDeg) {
 
     float targetAngle = std::atan2(dy, dx);
     float diff = targetAngle - from.facing;
-    while (diff > 3.14159265f) diff -= 2.0f * 3.14159265f;
+    while (diff > 3.14159265f)  diff -= 2.0f * 3.14159265f;
     while (diff < -3.14159265f) diff += 2.0f * 3.14159265f;
     float halfAngleRad = halfAngleDeg * 3.14159265f / 180.0f;
     return std::abs(diff) <= halfAngleRad;
@@ -57,6 +57,14 @@ int main(int, char*[]) {
         return 1;
     }
 
+    // Optional sprite (BMP)
+    SDL_Texture* texture = nullptr;
+    SDL_Surface* surface = SDL_LoadBMP("assets/placeholder.bmp");
+    if (surface) {
+        texture = SDL_CreateTextureFromSurface(renderer, surface);
+        SDL_DestroySurface(surface);
+    }
+
     constexpr double FIXED_DT = 1.0 / 60.0;
     double accumulator = 0.0;
     auto previous = std::chrono::steady_clock::now();
@@ -80,7 +88,6 @@ int main(int, char*[]) {
     updatePresence(dummy);
 
     Input input;
-
     EventQueue events;
     int currentTick = 0;
 
@@ -131,27 +138,25 @@ int main(int, char*[]) {
 
         while (accumulator >= FIXED_DT) {
             currentTick++;
-            constexpr float SPEED = 120.0f;           // pixels per second
-            float dt = static_cast<float>(FIXED_DT);
 
+            constexpr float SPEED = 120.0f;
+            float dt = static_cast<float>(FIXED_DT);
             float dx = 0.0f, dy = 0.0f;
             if (input.up)    dy -= 1.0f;
             if (input.down)  dy += 1.0f;
             if (input.left)  dx -= 1.0f;
             if (input.right) dx += 1.0f;
 
-            // Normalize so diagonal isn’t faster
             if (dx != 0.0f || dy != 0.0f) {
                 float len = std::sqrt(dx * dx + dy * dy);
                 dx /= len;
                 dy /= len;
-            }
-            if (dx != 0.0f || dy != 0.0f) {
-            player.facing = std::atan2(dy, dx);
+                player.facing = std::atan2(dy, dx);
             }
 
             player.x += dx * SPEED * dt;
             player.y += dy * SPEED * dt;
+
             events.processUpTo(currentTick);
             accumulator -= FIXED_DT;
         }
@@ -160,16 +165,32 @@ int main(int, char*[]) {
         SDL_RenderClear(renderer);
 
         SDL_FRect playerRect{ player.x, player.y, 32.0f, 32.0f };
-        SDL_SetRenderDrawColor(renderer, 220, 80, 80, 255);
-        SDL_RenderFillRect(renderer, &playerRect);
-
         SDL_FRect dummyRect{ dummy.x, dummy.y, 32.0f, 32.0f };
-        SDL_SetRenderDrawColor(renderer, 80, 120, 220, 255);
-        SDL_RenderFillRect(renderer, &dummyRect);
+
+        if (texture) {
+            SDL_RenderTexture(renderer, texture, nullptr, &playerRect);
+            SDL_RenderTexture(renderer, texture, nullptr, &dummyRect);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 220, 80, 80, 255);
+            SDL_RenderFillRect(renderer, &playerRect);
+            SDL_SetRenderDrawColor(renderer, 80, 120, 220, 255);
+            SDL_RenderFillRect(renderer, &dummyRect);
+        }
+
+        // Facing indicator for the player
+        float indicatorLength = 24.0f;
+        float ix = player.x + 16.0f + std::cos(player.facing) * indicatorLength;
+        float iy = player.y + 16.0f + std::sin(player.facing) * indicatorLength;
+
+        SDL_SetRenderDrawColor(renderer, 255, 220, 80, 255); // yellow
+        SDL_RenderLine(renderer,
+            player.x + 16.0f, player.y + 16.0f,
+            ix, iy);
 
         SDL_RenderPresent(renderer);
     }
 
+    if (texture) SDL_DestroyTexture(texture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
