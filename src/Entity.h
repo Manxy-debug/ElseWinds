@@ -11,6 +11,8 @@ struct Entity {
     int presence = 0;
     int hp = 100;
     int level = 1;
+    int animFrame = 0;
+    int animTimer = 0;
     std::string name = "Entity";
 };
 

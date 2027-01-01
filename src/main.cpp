@@ -154,6 +154,13 @@ int main(int, char*[]) {
                 player.facing = std::atan2(dy, dx);
             }
 
+            // Simple animation tick
+            player.animTimer++;
+            if (player.animTimer >= 10) {          // change frame every 10 ticks (~6 fps)
+                player.animTimer = 0;
+                player.animFrame = (player.animFrame + 1) % 4;  // 4-frame cycle
+            }
+
             player.x += dx * SPEED * dt;
             player.y += dy * SPEED * dt;
 
@@ -161,33 +168,41 @@ int main(int, char*[]) {
             accumulator -= FIXED_DT;
         }
 
-        SDL_SetRenderDrawColor(renderer, 30, 30, 40, 255);
-        SDL_RenderClear(renderer);
+            SDL_SetRenderDrawColor(renderer, 30, 30, 40, 255);
+            SDL_RenderClear(renderer);
 
-        SDL_FRect playerRect{ player.x, player.y, 32.0f, 32.0f };
-        SDL_FRect dummyRect{ dummy.x, dummy.y, 32.0f, 32.0f };
+            // Destination rectangles
+            SDL_FRect playerRect{ player.x, player.y, 32.0f, 32.0f };
+            SDL_FRect dummyRect{ dummy.x, dummy.y, 32.0f, 32.0f };
 
-        if (texture) {
-            SDL_RenderTexture(renderer, texture, nullptr, &playerRect);
-            SDL_RenderTexture(renderer, texture, nullptr, &dummyRect);
-        } else {
-            SDL_SetRenderDrawColor(renderer, 220, 80, 80, 255);
-            SDL_RenderFillRect(renderer, &playerRect);
-            SDL_SetRenderDrawColor(renderer, 80, 120, 220, 255);
-            SDL_RenderFillRect(renderer, &dummyRect);
-        }
+            // Source rectangle for animation (32×32 frames in a horizontal strip)
+            SDL_FRect srcRect{
+                static_cast<float>(player.animFrame * 32),
+                0.0f,
+                32.0f,
+                32.0f
+            };
 
-        // Facing indicator for the player
-        float indicatorLength = 24.0f;
-        float ix = player.x + 16.0f + std::cos(player.facing) * indicatorLength;
-        float iy = player.y + 16.0f + std::sin(player.facing) * indicatorLength;
+            if (texture) {
+                SDL_RenderTexture(renderer, texture, &srcRect, &playerRect);
+                SDL_RenderTexture(renderer, texture, nullptr, &dummyRect);
+            } else {
+                SDL_SetRenderDrawColor(renderer, 220, 80, 80, 255);
+                SDL_RenderFillRect(renderer, &playerRect);
+                SDL_SetRenderDrawColor(renderer, 80, 120, 220, 255);
+                SDL_RenderFillRect(renderer, &dummyRect);
+            }
 
-        SDL_SetRenderDrawColor(renderer, 255, 220, 80, 255); // yellow
-        SDL_RenderLine(renderer,
-            player.x + 16.0f, player.y + 16.0f,
-            ix, iy);
+            // Facing indicator
+            float indicatorLength = 24.0f;
+            float ix = player.x + 16.0f + std::cos(player.facing) * indicatorLength;
+            float iy = player.y + 16.0f + std::sin(player.facing) * indicatorLength;
+            SDL_SetRenderDrawColor(renderer, 255, 220, 80, 255);
+            SDL_RenderLine(renderer,
+                player.x + 16.0f, player.y + 16.0f,
+                ix, iy);
 
-        SDL_RenderPresent(renderer);
+            SDL_RenderPresent(renderer);
     }
 
     if (texture) SDL_DestroyTexture(texture);
